@@ -1,0 +1,39 @@
+@model EmployeeFormViewModel
+@{
+    var editing = Model.Id != 0;
+}
+
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : null)" method="post" data-employee-form>
+    <div class="modal-header">
+        <h2 class="modal-title fs-5" id="employee-modal-title">@(editing ? "Sửa nhân viên" : "Thêm nhân viên")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (editing)
+        {
+            <input asp-for="Id" type="hidden" />
+        }
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" maxlength="100" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+                <option value="">-- Chọn phòng ban --</option>
+            </select>
+            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            @if (Model.Departments.Count == 0)
+            {
+                <div class="form-text">Chưa có phòng ban. Vui lòng tạo phòng ban trước.</div>
+            }
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+    </div>
+</form>
