@@ -1,0 +1,8 @@
+@model string
+@{
+    ViewData["Title"] = "Thông báo tài khoản";
+}
+
+<h1>Thông báo tài khoản</h1>
+<div class="alert alert-info" role="status">@Model</div>
+<a asp-action="Login">Đến trang đăng nhập</a>

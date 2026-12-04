@@ -1,0 +1,19 @@
+@model EmailViewModel
+@{
+    ViewData["Title"] = "Gửi lại email xác thực";
+}
+
+<h1>Gửi lại email xác thực</h1>
+<form asp-action="ResendEmailConfirmation" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Gửi email</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
