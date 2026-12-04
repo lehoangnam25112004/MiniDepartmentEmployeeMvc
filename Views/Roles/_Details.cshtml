@@ -1,0 +1,13 @@
+@model Microsoft.AspNetCore.Identity.IdentityRole
+
+<div class="modal-header">
+    <h2 class="modal-title fs-5" id="admin-modal-title">Chi tiết role</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+</div>
+<div class="modal-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Mã role</dt><dd class="col-sm-8">@Model.Id</dd>
+        <dt class="col-sm-4">Tên role</dt><dd class="col-sm-8">@Model.Name</dd>
+    </dl>
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button></div>

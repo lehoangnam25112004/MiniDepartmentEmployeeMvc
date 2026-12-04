@@ -1,0 +1,40 @@
+@model UserRoleListViewModel
+
+<div data-current-page="@Model.Page" data-current-search="@Model.Search">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Email</th><th scope="col">Tên đăng nhập</th><th scope="col">Role</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.Email</td>
+                        <td>@user.UserName</td>
+                        <td>
+                            @foreach (var role in user.Roles) { <span class="badge text-bg-secondary me-1">@role</span> }
+                            @if (user.Roles.Count == 0) { <span class="text-muted">Chưa có role</span> }
+                        </td>
+                        <td><button type="button" class="btn btn-sm btn-outline-primary" data-admin-modal-url="@Url.Action("Edit", new { id = user.Id })">Gán / gỡ role</button></td>
+                    </tr>
+                }
+                @if (Model.Users.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center">Không tìm thấy người dùng.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Phân trang người dùng">
+        <ul class="pagination">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page - 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Trước</a></li>
+            }
+            <li class="page-item active" aria-current="page"><span class="page-link">Trang @Model.Page / @Model.TotalPages</span></li>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page + 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Sau</a></li>
+            }
+        </ul>
+    </nav>
+</div>

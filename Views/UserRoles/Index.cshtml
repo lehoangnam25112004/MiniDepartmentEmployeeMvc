@@ -1,0 +1,27 @@
+@model UserRoleListViewModel
+@{
+    ViewData["Title"] = "Role người dùng";
+}
+
+<div data-admin-list-root>
+    <h1 class="mb-3">Role người dùng</h1>
+    <div data-admin-alert aria-live="polite"></div>
+    <form asp-action="Index" method="get" class="row g-2 mb-3" data-admin-search>
+        <div class="col-sm-8 col-md-5">
+            <label for="user-role-search" class="visually-hidden">Tìm email hoặc tên đăng nhập</label>
+            <input id="user-role-search" name="search" value="@Model.Search" class="form-control" placeholder="Tìm email hoặc tên đăng nhập" />
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm kiếm</button></div>
+    </form>
+    <div data-admin-list data-list-url="@Url.Action("List")" data-index-url="@Url.Action("Index")">
+        <partial name="_List" model="Model" />
+    </div>
+    <div class="modal fade" data-admin-modal tabindex="-1" aria-labelledby="admin-modal-title" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content"></div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/role-management.js" asp-append-version="true"></script>
+}

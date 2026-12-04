@@ -1,0 +1,16 @@
+@model Microsoft.AspNetCore.Identity.IdentityRole
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-admin-form>
+    <div class="modal-header">
+        <h2 class="modal-title fs-5" id="admin-modal-title">Xóa role</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        Bạn có chắc muốn xóa role <strong>@Model.Name</strong>? Role sẽ bị gỡ khỏi những người dùng đang có role này.
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-danger">Xóa</button>
+    </div>
+</form>

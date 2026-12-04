@@ -1,0 +1,41 @@
+@model RoleListViewModel
+
+<div data-current-page="@Model.Page" data-current-search="@Model.Search">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Tên role</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var role in Model.Roles)
+                {
+                    var isDefault = string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(role.Name, "User", StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td>@role.Name @if (isDefault) { <span class="badge text-bg-secondary">Mặc định</span> }</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-info" data-admin-modal-url="@Url.Action("Details", new { id = role.Id })">Chi tiết</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-admin-modal-url="@Url.Action("Edit", new { id = role.Id })" disabled="@isDefault">Sửa</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-admin-modal-url="@Url.Action("Delete", new { id = role.Id })" disabled="@isDefault">Xóa</button>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Roles.Count == 0)
+                {
+                    <tr><td colspan="2" class="text-center">Không tìm thấy role.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Phân trang role">
+        <ul class="pagination">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page - 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Trước</a></li>
+            }
+            <li class="page-item active" aria-current="page"><span class="page-link">Trang @Model.Page / @Model.TotalPages</span></li>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page + 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Sau</a></li>
+            }
+        </ul>
+    </nav>
+</div>
