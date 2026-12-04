@@ -1,0 +1,105 @@
+@model ExcelImportPageViewModel
+@{
+    ViewData["Title"] = "Import Excel";
+}
+
+<h1>Import Excel</h1>
+<p>Chỉ nhập dữ liệu phòng ban và nhân viên. File tối đa 2 MB, 1.000 dòng; toàn bộ dòng phải hợp lệ trước khi xác nhận.</p>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+<form asp-action="Preview" method="post" enctype="multipart/form-data" id="import-upload" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label for="import-table" class="form-label">Bảng dữ liệu</label>
+        <select id="import-table" name="table" class="form-select" required>
+            <option value="">Chọn bảng</option>
+            <option value="Departments" selected="@(Model.SelectedTable == "Departments")">Departments</option>
+            <option value="Employees" selected="@(Model.SelectedTable == "Employees")">Employees</option>
+        </select>
+    </div>
+    <div class="col-md-5">
+        <label for="import-file" class="form-label">File Excel (.xlsx)</label>
+        <input id="import-file" name="file" type="file" accept=".xlsx" class="form-control" required />
+    </div>
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-primary">Xem trước</button>
+        <button type="button" class="btn btn-outline-secondary" id="import-template" data-template-url="@Url.Action("Template")">Tải file mẫu</button>
+    </div>
+</form>
+<div id="import-alert" aria-live="polite"></div>
+@if (Model.Rows is not null)
+{
+    var errorCount = Model.Rows.Count(row => row.Errors.Count > 0);
+    <h2 class="h4">Xem trước @Model.SelectedTable</h2>
+    <p>@Model.Rows.Count dòng: @(Model.Rows.Count - errorCount) hợp lệ, @errorCount lỗi. <span id="preview-status">Chưa ghi dữ liệu vào DB.</span></p>
+    <div class="mb-3">
+        <label for="preview-search" class="form-label">Tìm trong bản xem trước</label>
+        <input id="preview-search" class="form-control" />
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle" id="preview-table">
+            <thead><tr><th scope="col">Dòng Excel</th><th scope="col">Name</th>@if (Model.SelectedTable == "Employees") { <th scope="col">DepartmentId</th> }<th scope="col">Kết quả</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.RowNumber</td><td>@row.Name</td>
+                        @if (Model.SelectedTable == "Employees") { <td>@row.DepartmentId</td> }
+                        <td>
+                            @if (row.Errors.Count == 0) { <span class="badge text-bg-success">Hợp lệ</span> }
+                            else { <span class="text-danger">@string.Join(" ", row.Errors)</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Phân trang xem trước" class="d-flex align-items-center gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="preview-previous">Trước</button>
+        <span id="preview-page" aria-live="polite"></span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="preview-next">Sau</button>
+    </nav>
+    @if (Model.PreviewToken is not null)
+    {
+        <form asp-action="Confirm" method="post" id="import-confirm" data-count="@Model.Rows.Count" data-table="@Model.SelectedTable">
+            <input type="hidden" name="token" value="@Model.PreviewToken" />
+            <fieldset class="mb-3">
+                <legend class="fs-6">Chọn chế độ import</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="mode" id="import-append" value="Append" required />
+                    <label class="form-check-label" for="import-append">Ghi bổ sung dữ liệu (Append)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="mode" id="import-overwrite" value="Overwrite" required />
+                    <label class="form-check-label" for="import-overwrite">Ghi đè: thay toàn bộ dữ liệu của bảng được chọn (Overwrite)</label>
+                </div>
+            </fieldset>
+            <button type="button" class="btn btn-warning" id="import-review">Tiếp tục xác nhận</button>
+            <div class="modal fade" id="import-modal" tabindex="-1" aria-labelledby="import-modal-title" aria-hidden="true">
+                <div class="modal-dialog"><div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="import-modal-title">Xác nhận import</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="import-confirm-description"></p>
+                        <div class="alert alert-danger d-none" id="import-confirm-error" role="alert"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning">Xác nhận ghi vào DB</button>
+                    </div>
+                </div></div>
+            </div>
+        </form>
+    }
+    else if (errorCount > 0)
+    {
+        <div class="alert alert-warning">Vui lòng sửa toàn bộ lỗi và tải lại file trước khi import.</div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/excel-import.js" asp-append-version="true"></script>
+}

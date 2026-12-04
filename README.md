@@ -38,3 +38,13 @@ Chạy `dotnet ef database update` trước khi khởi động phiên bản này
 Lần đầu khởi tạo, Admin được cấp quyền cho các action được bảo vệ; các role khác mặc định không có quyền. Action mới xuất hiện sau lần khởi tạo cũng mặc định bị từ chối cho đến khi được cấp quyền. Các action quản lý role, role người dùng và phân quyền chỉ dành cho Admin và không thể thay đổi trên giao diện; quyền Admin cho chúng được đảm bảo khi khởi động để tránh tự khóa.
 
 Trang chủ và các luồng đăng ký, đăng nhập, xác thực email, đặt lại mật khẩu, trang báo lỗi/từ chối truy cập là công khai; đăng xuất yêu cầu đăng nhập. Các action này được đánh dấu riêng, không áp dụng ma trận role. Khi xóa role tự tạo, quyền của role đó cũng bị xóa theo khóa ngoại. Điều hướng trang hoặc đổi bộ lọc trước khi lưu sẽ bỏ các thay đổi chưa lưu.
+
+## Import Excel
+
+Trong **Phân quyền**, cấp các action `ExcelImport/Index`, `Preview`, `Template`, `Confirm` cho role cần dùng; action mới mặc định chưa được cấp, kể cả cho Admin. Quyền `Confirm` cho phép ghi hoặc thay toàn bộ dữ liệu của bảng được chọn, nên chỉ cấp cho người đáng tin cậy.
+
+Chọn `Departments` hoặc `Employees`, tải file mẫu và nhập dữ liệu vào worksheet duy nhất. Cột theo thứ tự: `Name` cho phòng ban; `Name`, `DepartmentId` cho nhân viên. `Name` là văn bản bắt buộc, tối đa 100 ký tự; `DepartmentId` là số nguyên dương tham chiếu phòng ban hiện có. Không nhập ID tự sinh, không dùng công thức. File `.xlsx` tối đa 2 MB, nội dung giải nén 20 MB và 1.000 dòng dữ liệu.
+
+Xem trước không ghi vào DB. Mọi dòng phải hợp lệ trước khi chọn **Ghi bổ sung** hoặc **Ghi đè** và xác nhận trong modal. Ghi đè thay toàn bộ bảng đã chọn; không thể ghi đè phòng ban khi còn nhân viên tham chiếu. Các ràng buộc được kiểm tra lại và thay đổi được thực hiện trong một transaction. Bản xem trước chỉ dùng một lần, thuộc tài khoản tạo, hết hạn sau 15 phút và mất khi ứng dụng khởi động lại. Nếu mất kết nối khi xác nhận, kiểm tra dữ liệu trước khi thử lại.
+
+Chỉ hai bảng nghiệp vụ hiện tại được phép import. Các bảng Identity và bảng hạ tầng phân quyền không nằm trong danh sách; khi bổ sung bảng nghiệp vụ cần mở rộng danh sách và xử lý kiểm tra tương ứng.

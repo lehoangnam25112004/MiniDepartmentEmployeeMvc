@@ -42,6 +42,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 builder.Services.AddSingleton<PermissionCatalog>();
 builder.Services.AddScoped<RolePermissionFilter>();
+builder.Services.AddSingleton<ExcelImportPreviewStore>();
+builder.Services.AddScoped<ExcelImportService>();
 builder.Services.AddSingleton<AccountLinkBuilder>();
 builder.Services.AddScoped<AccountEmailSender>();
 
