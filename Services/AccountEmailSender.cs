@@ -31,6 +31,26 @@ public class AccountEmailSender(IConfiguration configuration, IWebHostEnvironmen
             throw new EmailDeliveryException("SMTP settings are incomplete.");
         }
 
+        var actualRecipient = recipient;
+        if (environment.IsDevelopment())
+        {
+            var redirectEmail = configuration["EmailSettings:TestRedirectEmail"]?.Trim();
+            if (!string.IsNullOrEmpty(redirectEmail))
+            {
+                if (MailAddress.TryCreate(redirectEmail, out var address)
+                    && string.Equals(address.Address, redirectEmail, StringComparison.OrdinalIgnoreCase))
+                {
+                    actualRecipient = address.Address;
+                    logger.LogInformation("Redirecting account email from {OriginalRecipient} to {RedirectRecipient}.",
+                        recipient, actualRecipient);
+                }
+                else
+                {
+                    logger.LogWarning("EmailSettings:TestRedirectEmail is invalid; sending account email to the original recipient.");
+                }
+            }
+        }
+
         try
         {
             using var message = new MailMessage
@@ -40,7 +60,7 @@ public class AccountEmailSender(IConfiguration configuration, IWebHostEnvironmen
                 Body = $"<p><a href=\"{HtmlEncoder.Default.Encode(link)}\">{HtmlEncoder.Default.Encode(subject)}</a></p>",
                 IsBodyHtml = true
             };
-            message.To.Add(recipient);
+            message.To.Add(actualRecipient);
             using var client = new SmtpClient(host, port.Value)
             {
                 EnableSsl = configuration.GetValue("Smtp:EnableSsl", true),

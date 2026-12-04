@@ -23,6 +23,8 @@ User Secrets nằm ngoài dự án nhưng không được mã hóa; chỉ dùng 
 
 Cấu hình `Smtp:Host`, `Smtp:Port`, `Smtp:EnableSsl`, `Smtp:Username`, `Smtp:SenderEmail`, `Smtp:SenderName` và đặt `Smtp:Password` qua User Secrets hoặc secret manager. Khi chạy `Development` với `App:BaseUrl` trỏ về loopback và chưa cấu hình mật khẩu SMTP, link xác thực hoặc đặt lại mật khẩu được in ra Console/Output; không chia sẻ các link này. Ngoài trường hợp đó, cấu hình SMTP thiếu hoặc lỗi sẽ được báo rõ và không in link ra log.
 
+Để nhận email thử nghiệm tại một hộp thư duy nhất, đặt `EmailSettings:TestRedirectEmail` trong `appsettings.Development.json` hoặc User Secrets, ví dụ `dotnet user-secrets set "EmailSettings:TestRedirectEmail" "test@example.com"`. Khi SMTP đã được cấu hình và môi trường là `Development`, email xác thực và đặt lại mật khẩu được gửi tới địa chỉ này, nhưng link vẫn thuộc tài khoản đã thao tác. Log ghi địa chỉ gốc và địa chỉ nhận chuyển hướng. Nếu giá trị rỗng hoặc không hợp lệ, email được gửi tới địa chỉ gốc; giá trị không hợp lệ được cảnh báo. Ngoài `Development`, cấu hình chuyển hướng luôn bị bỏ qua.
+
 ## Quản lý role
 
 Đăng nhập bằng tài khoản có role `Admin` để quản lý role và gán/gỡ role người dùng. Không thể đổi tên hoặc xóa hai role mặc định `Admin`, `User`, hoặc gỡ `Admin` khỏi tài khoản Admin mặc định. Xóa một role khác sẽ gỡ role đó khỏi những người dùng liên quan.
