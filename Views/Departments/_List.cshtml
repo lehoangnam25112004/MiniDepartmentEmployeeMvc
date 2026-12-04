@@ -1,0 +1,42 @@
+@model DepartmentListViewModel
+
+<div data-current-page="@Model.Page" data-current-search="@Model.Search">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th scope="col">Mã</th><th scope="col">Tên phòng ban</th><th scope="col">Thao tác</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var department in Model.Departments)
+                {
+                    <tr>
+                        <td>@department.Id</td>
+                        <td>@department.Name</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-info" data-modal-url="@Url.Action("Details", new { id = department.Id })">Chi tiết</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-modal-url="@Url.Action("Edit", new { id = department.Id })">Sửa</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-modal-url="@Url.Action("Delete", new { id = department.Id })">Xóa</button>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Departments.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-center">Không tìm thấy phòng ban.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Phân trang phòng ban">
+        <ul class="pagination">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page - 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Trước</a></li>
+            }
+            <li class="page-item active" aria-current="page"><span class="page-link">Trang @Model.Page / @Model.TotalPages</span></li>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item"><a class="page-link" data-page="@(Model.Page + 1)" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Sau</a></li>
+            }
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,16 @@
+@model Department
+
+<div class="modal-header">
+    <h2 class="modal-title fs-5" id="department-modal-title">Chi tiết phòng ban</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+</div>
+<div class="modal-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-5">Mã phòng ban</dt><dd class="col-sm-7">@Model.Id</dd>
+        <dt class="col-sm-5">Tên phòng ban</dt><dd class="col-sm-7">@Model.Name</dd>
+        <dt class="col-sm-5">Số nhân viên</dt><dd class="col-sm-7">@Model.Employees.Count</dd>
+    </dl>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

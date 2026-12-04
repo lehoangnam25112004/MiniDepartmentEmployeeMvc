@@ -1,0 +1,26 @@
+@model DepartmentFormViewModel
+@{
+    var editing = Model.Id != 0;
+}
+
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : null)" method="post" data-department-form>
+    <div class="modal-header">
+        <h2 class="modal-title fs-5" id="department-modal-title">@(editing ? "Sửa phòng ban" : "Thêm phòng ban")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (editing)
+        {
+            <input asp-for="Id" type="hidden" />
+        }
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" maxlength="100" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+    </div>
+</form>

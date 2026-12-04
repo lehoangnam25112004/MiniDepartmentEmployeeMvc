@@ -1,0 +1,16 @@
+@model Department
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-department-form>
+    <div class="modal-header">
+        <h2 class="modal-title fs-5" id="department-modal-title">Xóa phòng ban</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+    </div>
+    <div class="modal-body">
+        <div class="alert alert-danger d-none" role="alert" data-form-error></div>
+        Bạn có chắc muốn xóa phòng ban <strong>@Model.Name</strong>?
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-danger">Xóa</button>
+    </div>
+</form>

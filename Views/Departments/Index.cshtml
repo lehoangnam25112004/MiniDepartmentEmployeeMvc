@@ -1,0 +1,35 @@
+@model DepartmentListViewModel
+@{
+    ViewData["Title"] = "Phòng ban";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Phòng ban</h1>
+    <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create")">Thêm phòng ban</button>
+</div>
+
+<div id="department-alert" aria-live="polite"></div>
+<form id="department-search" asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-5">
+        <label for="department-search-input" class="visually-hidden">Tìm tên phòng ban</label>
+        <input id="department-search-input" name="search" value="@Model.Search" class="form-control" placeholder="Tìm tên phòng ban" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+    </div>
+</form>
+
+<div id="department-list" data-list-url="@Url.Action("List")" data-index-url="@Url.Action("Index")">
+    <partial name="_List" model="Model" />
+</div>
+
+<div class="modal fade" id="department-modal" tabindex="-1" aria-labelledby="department-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/departments.js" asp-append-version="true"></script>
+}
