@@ -7,6 +7,7 @@
     const modalContent = modalElement.querySelector(".modal-content");
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     let listRequest = 0;
+    let requestedState = currentState();
 
     function showAlert(message, type) {
         const alert = document.createElement("div");
@@ -23,18 +24,26 @@
 
     async function refreshList(search, page) {
         const request = ++listRequest;
+        requestedState = { search, page };
         const params = new URLSearchParams({ search, page });
-        const response = await fetch(`${list.dataset.listUrl}?${params}`);
-        if (!response.ok) throw new Error("Không thể tải danh sách phòng ban.");
-        const html = await response.text();
-        if (request !== listRequest) return;
-        list.innerHTML = html;
-        const state = currentState();
-        searchInput.value = state.search;
-        const url = new URL(list.dataset.indexUrl, window.location.href);
-        if (state.search) url.searchParams.set("search", state.search);
-        if (state.page !== "1") url.searchParams.set("page", state.page);
-        history.replaceState(null, "", url);
+        try {
+            const response = await fetch(`${list.dataset.listUrl}?${params}`);
+            if (!response.ok) throw new Error("Không thể tải danh sách phòng ban.");
+            const html = await response.text();
+            if (request !== listRequest) return;
+            list.innerHTML = html;
+            const state = currentState();
+            requestedState = state;
+            searchInput.value = state.search;
+            const url = new URL(list.dataset.indexUrl, window.location.href);
+            if (state.search) url.searchParams.set("search", state.search);
+            if (state.page !== "1") url.searchParams.set("page", state.page);
+            history.replaceState(null, "", url);
+        } catch (error) {
+            if (request !== listRequest) return;
+            requestedState = currentState();
+            throw error;
+        }
     }
 
     function setupValidation() {
@@ -83,7 +92,7 @@
         if (!link) return;
         event.preventDefault();
         try {
-            await refreshList(currentState().search, link.dataset.page);
+            await refreshList(requestedState.search, link.dataset.page);
         } catch (error) {
             showAlert(error.message, "danger");
         }
@@ -112,7 +121,7 @@
 
             modal.hide();
             showAlert(result.message, "success");
-            const state = currentState();
+            const state = requestedState;
             try {
                 await refreshList(state.search, state.page);
             } catch (error) {
