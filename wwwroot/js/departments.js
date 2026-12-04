@@ -6,8 +6,15 @@
     const modalElement = document.getElementById("department-modal");
     const modalContent = modalElement.querySelector(".modal-content");
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
     let listRequest = 0;
     let requestedState = currentState();
+
+    function errorMessage(response, fallback) {
+        if (response.status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+        if (response.status === 403) return "Bạn không có quyền thực hiện thao tác này.";
+        return fallback;
+    }
 
     function showAlert(message, type) {
         const alert = document.createElement("div");
@@ -27,8 +34,8 @@
         requestedState = { search, page };
         const params = new URLSearchParams({ search, page });
         try {
-            const response = await fetch(`${list.dataset.listUrl}?${params}`);
-            if (!response.ok) throw new Error("Không thể tải danh sách phòng ban.");
+            const response = await fetch(`${list.dataset.listUrl}?${params}`, { headers });
+            if (!response.ok) throw new Error(errorMessage(response, "Không thể tải danh sách phòng ban."));
             const html = await response.text();
             if (request !== listRequest) return;
             list.innerHTML = html;
@@ -64,10 +71,10 @@
         if (!button) return;
         button.disabled = true;
         try {
-            const response = await fetch(button.dataset.modalUrl);
-            if (!response.ok) throw new Error(response.status === 404
+            const response = await fetch(button.dataset.modalUrl, { headers });
+            if (!response.ok) throw new Error(errorMessage(response, response.status === 404
                 ? "Phòng ban không còn tồn tại. Vui lòng tải lại danh sách."
-                : "Không thể tải nội dung. Vui lòng thử lại.");
+                : "Không thể tải nội dung. Vui lòng thử lại."));
             modalContent.innerHTML = await response.text();
             setupValidation();
             modal.show();
@@ -109,7 +116,7 @@
         submit.disabled = true;
         errorBox.classList.add("d-none");
         try {
-            const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+            const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers });
             if (response.status === 422) {
                 modalContent.innerHTML = await response.text();
                 setupValidation();
@@ -117,7 +124,7 @@
             }
             const result = response.headers.get("content-type")?.includes("application/json")
                 ? await response.json() : null;
-            if (!response.ok) throw new Error(result?.message || "Không thể lưu thay đổi. Vui lòng thử lại.");
+            if (!response.ok) throw new Error(errorMessage(response, result?.message || "Không thể lưu thay đổi. Vui lòng thử lại."));
 
             modal.hide();
             showAlert(result.message, "success");

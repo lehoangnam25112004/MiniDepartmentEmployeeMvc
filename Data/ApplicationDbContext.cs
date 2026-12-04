@@ -8,6 +8,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<PermissionInitialization> PermissionInitializations => Set<PermissionInitialization>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,5 +20,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(department => department.Employees)
             .HasForeignKey(employee => employee.DepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RolePermission>()
+            .HasKey(permission => new { permission.RoleId, permission.Area, permission.Controller, permission.Action });
+        modelBuilder.Entity<RolePermission>()
+            .HasOne(permission => permission.Role)
+            .WithMany()
+            .HasForeignKey(permission => permission.RoleId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

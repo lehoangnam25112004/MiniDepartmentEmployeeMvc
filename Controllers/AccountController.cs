@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -16,10 +17,10 @@ public class AccountController(
     AccountLinkBuilder links,
     ILogger<AccountController> logger) : Controller
 {
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult Register() => View(new RegisterViewModel());
 
-    [HttpPost]
+    [HttpPost, AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
@@ -58,10 +59,10 @@ public class AccountController(
         }
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult Login(string? returnUrl = null) => View(new LoginViewModel { ReturnUrl = returnUrl });
 
-    [HttpPost]
+    [HttpPost, AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
@@ -78,7 +79,7 @@ public class AccountController(
         return View(model);
     }
 
-    [HttpPost]
+    [HttpPost, Authorize, PermissionExempt]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
@@ -86,7 +87,7 @@ public class AccountController(
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public async Task<IActionResult> ConfirmEmail(string? userId, string? code)
     {
         if (string.IsNullOrEmpty(userId) || !TryDecodeToken(code, out var token))
@@ -103,10 +104,10 @@ public class AccountController(
         return Message("Email đã được xác thực. Bạn có thể đăng nhập.");
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult ResendEmailConfirmation() => View(new EmailViewModel());
 
-    [HttpPost]
+    [HttpPost, AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResendEmailConfirmation(EmailViewModel model)
     {
@@ -130,10 +131,10 @@ public class AccountController(
         return Message("Nếu tài khoản cần xác thực, email xác thực đã được gửi.");
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult ForgotPassword() => View(new EmailViewModel());
 
-    [HttpPost]
+    [HttpPost, AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(EmailViewModel model)
     {
@@ -160,7 +161,7 @@ public class AccountController(
         return Message("Nếu tài khoản đã xác thực tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi.");
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult ResetPassword(string? userId, string? code)
     {
         if (string.IsNullOrEmpty(userId) || !TryDecodeToken(code, out _))
@@ -171,7 +172,7 @@ public class AccountController(
         return View(new ResetPasswordViewModel { UserId = userId, Code = code! });
     }
 
-    [HttpPost]
+    [HttpPost, AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
     {
@@ -197,7 +198,7 @@ public class AccountController(
         return Message("Mật khẩu đã được đặt lại. Bạn có thể đăng nhập.");
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public IActionResult AccessDenied() => Message("Bạn không có quyền truy cập chức năng này.");
 
     private async Task SendConfirmationAsync(IdentityUser user)

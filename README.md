@@ -23,10 +23,18 @@ User Secrets nằm ngoài dự án nhưng không được mã hóa; chỉ dùng 
 
 Cấu hình `Smtp:Host`, `Smtp:Port`, `Smtp:EnableSsl`, `Smtp:Username`, `Smtp:SenderEmail`, `Smtp:SenderName` và đặt `Smtp:Password` qua User Secrets hoặc secret manager. Khi chạy `Development` với `App:BaseUrl` trỏ về loopback và chưa cấu hình mật khẩu SMTP, link xác thực hoặc đặt lại mật khẩu được in ra Console/Output; không chia sẻ các link này. Ngoài trường hợp đó, cấu hình SMTP thiếu hoặc lỗi sẽ được báo rõ và không in link ra log.
 
-Các trang quản lý Department và Employee chưa được bảo vệ bởi phân quyền động; chức năng này thuộc bước tiếp theo.
-
 ## Quản lý role
 
 Đăng nhập bằng tài khoản có role `Admin` để quản lý role và gán/gỡ role người dùng. Không thể đổi tên hoặc xóa hai role mặc định `Admin`, `User`, hoặc gỡ `Admin` khỏi tài khoản Admin mặc định. Xóa một role khác sẽ gỡ role đó khỏi những người dùng liên quan.
 
 Khi role của tài khoản thay đổi, các phiên đăng nhập hiện tại của tài khoản đó bị vô hiệu hóa và cần đăng nhập lại để nhận quyền mới.
+
+## Phân quyền theo action
+
+Chạy `dotnet ef database update` trước khi khởi động phiên bản này. Đăng nhập Admin, mở **Phân quyền**, chọn role, tìm action và lưu quyền của từng trang. Danh sách được lấy từ các MVC controller/action; các phương thức GET/POST cùng tên action dùng chung một quyền. Những thay đổi có hiệu lực ngay trên request tiếp theo, không cần đăng nhập lại.
+
+Để dùng đầy đủ một trang CRUD AJAX, cần cấp cả `Index`, `List` và các action thao tác mong muốn (`Create`, `Details`, `Edit`, `Delete`); các quyền này độc lập với nhau.
+
+Lần đầu khởi tạo, Admin được cấp quyền cho các action được bảo vệ; các role khác mặc định không có quyền. Action mới xuất hiện sau lần khởi tạo cũng mặc định bị từ chối cho đến khi được cấp quyền. Các action quản lý role, role người dùng và phân quyền chỉ dành cho Admin và không thể thay đổi trên giao diện; quyền Admin cho chúng được đảm bảo khi khởi động để tránh tự khóa.
+
+Trang chủ và các luồng đăng ký, đăng nhập, xác thực email, đặt lại mật khẩu, trang báo lỗi/từ chối truy cập là công khai; đăng xuất yêu cầu đăng nhập. Các action này được đánh dấu riêng, không áp dụng ma trận role. Khi xóa role tự tạo, quyền của role đó cũng bị xóa theo khóa ngoại. Điều hướng trang hoặc đổi bộ lọc trước khi lưu sẽ bỏ các thay đổi chưa lưu.

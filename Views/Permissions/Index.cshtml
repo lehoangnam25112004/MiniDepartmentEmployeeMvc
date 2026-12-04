@@ -1,0 +1,91 @@
+@model PermissionPageViewModel
+@{
+    ViewData["Title"] = "Phân quyền";
+    var selectedRole = Model.Roles.First(role => role.Id == Model.RoleId);
+    var isAdmin = selectedRole.NormalizedName == "ADMIN";
+}
+
+<h1>Phân quyền theo action</h1>
+<p>Quyền được lưu cho trang hiện tại và áp dụng ngay. Các action quản trị chỉ dành cho Admin và không thể thay đổi.</p>
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <label for="permission-role" class="form-label">Role</label>
+        <select id="permission-role" name="roleId" class="form-select">
+            @foreach (var role in Model.Roles)
+            {
+                <option value="@role.Id" selected="@(role.Id == Model.RoleId)">@role.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="permission-search" class="form-label">Tìm controller hoặc action</label>
+        <input id="permission-search" name="search" value="@Model.Search" class="form-control" />
+    </div>
+    <div class="col-auto align-self-end"><button type="submit" class="btn btn-outline-primary">Xem</button></div>
+</form>
+<div id="permission-alert" aria-live="polite"></div>
+<form asp-action="Save" method="post" id="permission-form">
+    <input type="hidden" name="RoleId" value="@Model.RoleId" />
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Area</th><th scope="col">Controller</th><th scope="col">Action</th><th scope="col">Quyền</th></tr></thead>
+            <tbody>
+                @{ var index = 0; }
+                @foreach (var row in Model.Actions)
+                {
+                    var action = row.Action;
+                    <tr>
+                        <td>@(string.IsNullOrEmpty(action.Area) ? "—" : action.Area)</td>
+                        <td>@action.Controller</td><td>@action.Action</td>
+                        <td>
+                            @if (action.IsPublic)
+                            {
+                                <span class="badge text-bg-info">Công khai</span>
+                            }
+                            else if (action.IsAuthenticatedOnly)
+                            {
+                                <span class="badge text-bg-info">Đã đăng nhập</span>
+                            }
+                            else if (action.IsAdminOnly)
+                            {
+                                <span class="badge text-bg-secondary">@(isAdmin ? "Admin bắt buộc" : "Chỉ Admin")</span>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="Items[@index].Area" value="@action.Area" />
+                                <input type="hidden" name="Items[@index].Controller" value="@action.Controller" />
+                                <input type="hidden" name="Items[@index].Action" value="@action.Action" />
+                                <input type="checkbox" class="form-check-input" id="permission-@index" name="Items[@index].Allowed" value="true" checked="@row.Allowed" />
+                                <input type="hidden" name="Items[@index].Allowed" value="false" />
+                                <label for="permission-@index">Cho phép</label>
+                                index++;
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Actions.Count == 0) { <tr><td colspan="4" class="text-center">Không tìm thấy action.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Actions.Any(row => !row.Action.IsPublic && !row.Action.IsAuthenticatedOnly && !row.Action.IsAdminOnly))
+    {
+        <button type="submit" class="btn btn-primary mb-3">Lưu quyền trang này</button>
+    }
+</form>
+<nav aria-label="Phân trang action">
+    <ul class="pagination">
+        @if (Model.Page > 1)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-roleId="@Model.RoleId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Trước</a></li>
+        }
+        <li class="page-item active" aria-current="page"><span class="page-link">Trang @Model.Page / @Model.TotalPages</span></li>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-roleId="@Model.RoleId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Sau</a></li>
+        }
+    </ul>
+</nav>
+
+@section Scripts {
+    <script src="~/js/permissions.js" asp-append-version="true"></script>
+}

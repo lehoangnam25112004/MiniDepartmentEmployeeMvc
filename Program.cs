@@ -6,7 +6,7 @@ using MiniDepartmentEmployeeMvc.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.Filters.AddService<RolePermissionFilter>());
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.")));
@@ -40,6 +40,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+builder.Services.AddSingleton<PermissionCatalog>();
+builder.Services.AddScoped<RolePermissionFilter>();
 builder.Services.AddSingleton<AccountLinkBuilder>();
 builder.Services.AddScoped<AccountEmailSender>();
 
@@ -49,6 +51,7 @@ app.Services.GetRequiredService<AccountLinkBuilder>();
 using (var scope = app.Services.CreateScope())
 {
     await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+    await PermissionSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.
