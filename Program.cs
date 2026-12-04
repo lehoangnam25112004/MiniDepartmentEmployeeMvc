@@ -1,7 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using MiniDepartmentEmployeeMvc.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.")));
 
 var app = builder.Build();
 

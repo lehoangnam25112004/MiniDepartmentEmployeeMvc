@@ -1,0 +1,21 @@
+using Microsoft.EntityFrameworkCore;
+using MiniDepartmentEmployeeMvc.Models;
+
+namespace MiniDepartmentEmployeeMvc.Data;
+
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+{
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Employee> Employees => Set<Employee>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Employee>()
+            .HasOne(employee => employee.Department)
+            .WithMany(department => department.Employees)
+            .HasForeignKey(employee => employee.DepartmentId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -1,0 +1,5 @@
+/bin/
+/obj/
+/MiniDepartmentEmployeeMvc.db
+/MiniDepartmentEmployeeMvc.db-shm
+/MiniDepartmentEmployeeMvc.db-wal
